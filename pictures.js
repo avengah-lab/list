@@ -30,6 +30,14 @@ const PICTURES = [
   ['roof', '🏠'], ['gutter', '🏠'], ['ceiling', '🏠'], ['mould', '🦠'], ['mold', '🦠'], ['squeak', '🔩'], ['screw', '🔩'],
   ['bolt', '🔩'], ['glue', '🧴'], ['tool', '🧰'], ['drill', '🪛'], ['assemble', '🧰'], ['build', '🔨'], ['nail', '🔨'],
   ['garage', '🏚️'], ['shed', '🏚️'], ['deck', '🪵'], ['fence', '🪵'], ['gate', '🚧'], ['letterbox', '📮'], ['mailbox', '📮'],
+  // Patching, painting & repairs
+  ['patch', '🩹'], ['hole', '🕳️'], ['fill', '🩹'], ['plaster', '🧱'], ['gib', '🧱'], ['grout', '🧱'], ['regrout', '🧱'],
+  ['silicone', '🧴'], ['caulk', '🧴'], ['seal', '🧴'], ['touch up', '🎨'], ['repaint', '🎨'], ['stain', '🎨'],
+  ['varnish', '🎨'], ['sand', '🪵'], ['skirting', '🪵'], ['trim', '🪵'], ['rot', '🪵'], ['rust', '🔩'],
+  ['replace', '🔁'], ['repair', '🔧'], ['fix', '🔧'], ['sensor light', '💡'], ['security light', '💡'],
+  ['downpipe', '🏠'], ['spouting', '🏠'], ['concrete', '🧱'], ['path', '🧱'], ['driveway', '🚗'],
+  ['water blast', '💦'], ['waterblast', '💦'], ['moss', '🌿'], ['wasp', '🐝'], ['spider', '🕷️'], ['mice', '🐭'],
+  ['rat', '🐭'], ['pest', '🐜'], ['ant', '🐜'],
   // Outside
   ['lawn', '🌱'], ['mow', '🌱'], ['grass', '🌱'], ['garden', '🌿'], ['weed', '🌿'], ['hedge', '🌳'], ['tree', '🌳'],
   ['prune', '✂️'], ['plant', '🪴'], ['water the', '🪴'], ['leaves', '🍂'], ['bbq', '🍖'], ['barbecue', '🍖'],
