@@ -10,7 +10,8 @@ const form = $('add-form');
 const nameBox = $('job-name');
 const urgentToggle = $('urgent-toggle');
 const addNote = $('add-note');
-const todoList = $('todo-list');
+const grabList = $('grab-list');
+const takenList = $('taken-list');
 const doneList = $('done-list');
 const status = $('status');
 
@@ -65,7 +66,11 @@ function render() {
   const done = jobs.filter((j) => j.done).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0));
 
   const shown = open.filter((j) => filter === 'all' || (filter === 'mine' ? isMine(j) : j.urgent));
-  todoList.replaceChildren(...shown.map(row));
+  // Two groups: jobs nobody has taken yet, and jobs someone is doing.
+  const grabs = shown.filter((j) => !j.who);
+  const taken = shown.filter((j) => j.who);
+  grabList.replaceChildren(...grabs.map(row));
+  takenList.replaceChildren(...taken.map(row));
   doneList.replaceChildren(...done.map(row));
   seen = new Set(jobs.map((j) => j.id));
 
@@ -75,9 +80,11 @@ function render() {
     el.textContent = n || '';
   });
 
-  $('list-title').textContent = { all: 'To do', mine: 'My jobs', urgent: 'Urgent' }[filter];
-  $('todo-count').textContent = shown.length;
-  $('todo-count').hidden = shown.length === 0;
+  $('grab-count').textContent = grabs.length;
+  $('taken-count').textContent = taken.length;
+  $('grab-head').hidden = grabs.length === 0;
+  $('taken-head').hidden = taken.length === 0;
+  $('taken-head').classList.toggle('second', grabs.length > 0);
   $('todo-empty').hidden = shown.length > 0;
   $('edit-tip').hidden = open.length === 0;
   $('done-count').textContent = done.length;
@@ -91,7 +98,7 @@ function render() {
   // The line under the title.
   const free = open.filter((j) => !j.who).length;
   let summary;
-  if (open.length === 0 && done.length > 0) summary = 'Everything’s done. Nice work, team ✨';
+  if (open.length === 0 && done.length > 0) summary = 'Everything’s completed. Nice work, team ✨';
   else if (open.length === 0) summary = 'Nothing to do right now ✨';
   else {
     summary = open.length === 1 ? '1 job on the list' : `${open.length} jobs on the list`;
@@ -138,20 +145,22 @@ function row(job) {
       const u = document.createElement('span');
       u.className = 'urgent-tag';
       u.textContent = '⚡ Urgent';
-      meta.append(u, ' ');
+      meta.append(u, ' · ');
     }
-    meta.append(`Added ${dateText(job.addedAt)}`);
-    if (job.addedBy) meta.append(' by ', person(job.addedBy));
+    if (job.who) {
+      meta.append(person(isMine(job) ? 'You' : job.who, job.who), isMine(job) ? ' have it · ' : ' has it · ');
+      meta.append(`added ${dateText(job.addedAt)}`);
+    } else {
+      meta.append(`Added ${dateText(job.addedAt)}`);
+      if (job.addedBy) meta.append(' by ', person(job.addedBy));
+    }
   }
-  // Under the job: who's doing it (or "I'll do it"), then who added it and when.
-  const line = document.createElement('div');
-  line.className = 'line';
-  if (!job.done) line.append(claimButton(job));
-  line.append(meta);
-  what.append(line);
+  what.append(meta);
 
+  // On the right: "I'll do it" (or the face of whoever's doing it), then the tick.
   const actions = document.createElement('div');
   actions.className = 'actions';
+  if (!job.done) actions.append(claimButton(job));
 
   const tick = document.createElement('button');
   tick.type = 'button';
@@ -183,10 +192,10 @@ function row(job) {
 }
 
 // A name in that person's colour.
-function person(name) {
+function person(name, colourOf = name) {
   const b = document.createElement('b');
   b.textContent = name;
-  b.style.color = colourFor(name);
+  b.style.color = colourFor(colourOf);
   return b;
 }
 
@@ -202,10 +211,8 @@ function claimButton(job) {
     btn.classList.add('taken');
     if (isMine(job)) btn.classList.add('mine');
     btn.style.setProperty('--person', colourFor(job.who));
-    const dot = document.createElement('span');
-    dot.className = 'avatar';
-    dot.textContent = job.who.slice(0, 1).toUpperCase();
-    btn.append(dot, isMine(job) ? 'You' : job.who);
+    btn.textContent = job.who.slice(0, 1).toUpperCase();
+    btn.title = isMine(job) ? 'You’re doing this. Tap to let it go.' : `${job.who} is doing this`;
   }
   btn.setAttribute('aria-label',
     !job.who ? `I’ll do “${job.name}”` : isMine(job) ? `Let go of “${job.name}”` : `${job.who} is doing “${job.name}”`);

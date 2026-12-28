@@ -244,6 +244,8 @@ h2 {
 .dot { width: 8px; height: 8px; border-radius: 50%; }
 .dot.todo { background: var(--accent-2); box-shadow: 0 0 10px var(--accent-2); }
 .dot.done { background: var(--done); box-shadow: 0 0 10px var(--done); }
+.dot.taken { background: #a48bff; box-shadow: 0 0 10px #a48bff; }
+.group-head.second { margin-top: 18px; }
 .count {
   padding: 1px 8px;
   border-radius: 999px;
@@ -291,51 +293,40 @@ h2 {
 }
 .what { min-width: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .name { font-weight: 600; font-size: 16px; overflow-wrap: anywhere; }
-.line { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin-top: 5px; }
-.by { font-size: 12.5px; color: var(--muted); }
+.by { font-size: 12px; color: var(--muted); margin-top: 2px; }
 .by b { font-weight: 650; }
 .urgent-tag { color: var(--urgent); font-weight: 700; }
 .completed-tag { color: var(--done); font-weight: 650; }
 
 .actions { display: flex; align-items: center; gap: 6px; }
 
-/* "I'll do it" / who's on it */
+/* "I'll do it" / whoever is doing it */
 .claim {
-  height: 26px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+  height: 28px;
   padding: 0 10px;
   border-radius: 999px;
-  border: 1px dashed rgb(255 255 255 / .3);
+  border: 1px dashed rgb(255 255 255 / .35);
   background: transparent;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 650;
   color: var(--muted);
   white-space: nowrap;
 }
+.claim:active { transform: scale(.95); }
+/* Taken: a round face in that person's colour, with their first letter */
 .claim.taken {
-  border: 1px solid color-mix(in srgb, var(--person) 55%, transparent);
-  background: color-mix(in srgb, var(--person) 16%, transparent);
-  color: var(--ink);
-  padding-left: 3px;
-  max-width: 140px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.claim.mine { box-shadow: 0 0 14px color-mix(in srgb, var(--person) 35%, transparent); }
-.avatar {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  display: grid;
-  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
   border-radius: 50%;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
   color: #120f2a;
   background: var(--person);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .45);
 }
+.claim.mine { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--person), 0 0 16px color-mix(in srgb, var(--person) 45%, transparent); }
 
 /* The tick circle */
 .tick {

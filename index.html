@@ -95,8 +95,10 @@
 
     <!-- Jobs still to do -->
     <section class="panel glass">
-      <h2><span class="dot todo"></span><span id="list-title">To do</span> <span id="todo-count" class="count"></span></h2>
-      <ul id="todo-list" class="list"></ul>
+      <h2 id="grab-head" class="group-head"><span class="dot todo"></span>Up for grabs <span id="grab-count" class="count"></span></h2>
+      <ul id="grab-list" class="list"></ul>
+      <h2 id="taken-head" class="group-head"><span class="dot taken"></span>Someone's on it <span id="taken-count" class="count"></span></h2>
+      <ul id="taken-list" class="list"></ul>
       <p id="edit-tip" class="tip" hidden>Tap <b>I'll do it</b> to take a job. Press and hold a job to change it.</p>
       <div id="todo-empty" class="empty">
         <div class="empty-pic">🌿</div>
@@ -106,9 +108,9 @@
 
     <!-- Jobs that are finished -->
     <section id="done-section" class="panel glass dim" hidden>
-      <h2><span class="dot done"></span>Done <span id="done-count" class="count"></span></h2>
+      <h2 class="group-head"><span class="dot done"></span>Completed <span id="done-count" class="count"></span></h2>
       <ul id="done-list" class="list"></ul>
-      <button id="clear-done" class="secondary" type="button">Clear the done list</button>
+      <button id="clear-done" class="secondary" type="button">Clear the completed list</button>
     </section>
   </main>
 
