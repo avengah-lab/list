@@ -295,6 +295,7 @@ h2 {
 .by { font-size: 12.5px; color: var(--muted); }
 .by b { font-weight: 650; }
 .urgent-tag { color: var(--urgent); font-weight: 700; }
+.completed-tag { color: var(--done); font-weight: 650; }
 
 .actions { display: flex; align-items: center; gap: 6px; }
 

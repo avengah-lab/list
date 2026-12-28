@@ -125,8 +125,14 @@ function row(job) {
 
   const meta = document.createElement('div');
   meta.className = 'by';
+  // Dates in full ("Tue 29 Dec"), so it's clear when a job went on the list and when it was finished.
   if (job.done) {
-    meta.append(job.doneBy ? person(job.doneBy) : '', ` ${job.doneBy ? 'did it' : 'Done'} · ${whenText(job.doneAt)}`);
+    const completed = document.createElement('span');
+    completed.className = 'completed-tag';
+    completed.textContent = `✓ Completed ${dateText(job.doneAt)}`;
+    meta.append(completed);
+    if (job.doneBy) meta.append(' by ', person(job.doneBy));
+    meta.append(` · added ${dateText(job.addedAt)}`);
   } else {
     if (job.urgent) {
       const u = document.createElement('span');
@@ -134,8 +140,8 @@ function row(job) {
       u.textContent = '⚡ Urgent';
       meta.append(u, ' ');
     }
-    if (job.addedBy) meta.append('Added by ', person(job.addedBy), ` · ${whenText(job.addedAt)}`);
-    else meta.append(`Added ${whenText(job.addedAt)}`);
+    meta.append(`Added ${dateText(job.addedAt)}`);
+    if (job.addedBy) meta.append(' by ', person(job.addedBy));
   }
   // Under the job: who's doing it (or "I'll do it"), then who added it and when.
   const line = document.createElement('div');
@@ -275,15 +281,13 @@ $('edit-dialog').addEventListener('close', () => {
   if (Object.keys(changes).length) store.update(job.id, changes);
 });
 
-// "just now", "3 hr ago", "Tue 29 Dec"...
-function whenText(time) {
+// "Tue 29 Dec", with the year added once it's from a different year.
+function dateText(time) {
   if (!time) return '';
-  const mins = Math.round((Date.now() - time) / 60000);
-  if (mins < 1) return 'just now';
-  if (mins < 60) return `${mins} min ago`;
-  const hours = Math.round(mins / 60);
-  if (hours < 24) return `${hours} hr ago`;
-  return new Date(time).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+  const date = new Date(time);
+  const options = { weekday: 'short', day: 'numeric', month: 'short' };
+  if (date.getFullYear() !== new Date().getFullYear()) options.year = 'numeric';
+  return date.toLocaleDateString('en-NZ', options).replace(',', '');
 }
 
 // ---------- Filters ----------
