@@ -1,0 +1,38 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Each family's list lives under its own long secret code.
+    match /families/{family}/items/{item} {
+      allow read, delete: if family.size() >= 24;
+      allow create, update: if family.size() >= 24
+        && request.resource.data.keys().hasOnly(['name', 'qty', 'addedBy', 'addedAt', 'done', 'doneAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 60
+        && request.resource.data.qty is string
+        && request.resource.data.qty.size() <= 20
+        && request.resource.data.addedBy is string
+        && request.resource.data.addedBy.size() <= 30
+        && request.resource.data.done is bool;
+    }
+    // LIST (household to-do): each household's jobs, under its secret code
+    match /families/{family}/jobs/{job} {
+      allow read, delete: if family.size() >= 24;
+      allow create, update: if family.size() >= 24
+        && request.resource.data.keys().hasOnly(
+             ['name', 'urgent', 'who', 'addedBy', 'addedAt', 'done', 'doneAt', 'doneBy'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 80
+        && request.resource.data.get('who', '') is string
+        && request.resource.data.get('who', '').size() <= 30
+        && request.resource.data.get('addedBy', '') is string
+        && request.resource.data.get('addedBy', '').size() <= 30
+        && request.resource.data.get('doneBy', '') is string
+        && request.resource.data.get('doneBy', '').size() <= 30
+        && request.resource.data.get('urgent', false) is bool
+        && request.resource.data.get('done', false) is bool;
+    }
+    // Everything else is locked.
+  }
+}

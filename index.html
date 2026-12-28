@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>LIST</title>
+  <meta name="theme-color" content="#0d0b1f">
+  <meta name="color-scheme" content="dark">
+  <!-- Lets phones save it to the home screen like an app -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="LIST">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+  <!-- iPhones need a PNG picture for the home screen icon -->
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <script>
+    // Android's Chrome needs manifest.json to offer "Install app".
+    // iPhones would use its start address and lose the family code from the
+    // home screen icon, so they don't get it and save the full link instead.
+    const iPhoneOrIPad = /iPhone|iPad|iPod/.test(navigator.userAgent)
+      || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (!iPhoneOrIPad) {
+      const manifest = document.createElement('link');
+      manifest.rel = 'manifest';
+      manifest.href = 'manifest.json';
+      document.head.append(manifest);
+    }
+    // Catch Chrome's "this can be installed" moment early; app.js shows the button.
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      window.installPrompt = e;
+      window.dispatchEvent(new Event('install-ready'));
+    });
+  </script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- The soft coloured lights drifting behind the glass -->
+  <div class="ambient" aria-hidden="true">
+    <span class="glow g1"></span><span class="glow g2"></span><span class="glow g3"></span><span class="glow g4"></span>
+  </div>
+
+  <!-- The top panel -->
+  <header class="hero glass">
+    <div class="hero-top">
+      <span class="hello" id="hello">Hello</span>
+      <button id="who" class="chip" type="button" title="Change your name"></button>
+    </div>
+    <h1>Around the house</h1>
+    <p class="summary" id="summary">Checking what needs doing…</p>
+
+    <!-- Where you type a new job -->
+    <form id="add-form" autocomplete="off">
+      <input id="job-name" type="text" placeholder="What needs doing?" maxlength="80" required enterkeyhint="done">
+      <button id="urgent-toggle" class="urgent-toggle" type="button" aria-pressed="false" title="Mark as urgent">⚡</button>
+      <button type="submit" class="add" aria-label="Add to the list">＋</button>
+    </form>
+    <p id="add-note" class="note" hidden></p>
+
+    <!-- Narrow the list down -->
+    <div class="filters" role="tablist" aria-label="Show">
+      <button type="button" role="tab" data-filter="all" aria-selected="true">All <span class="n" data-count="all"></span></button>
+      <button type="button" role="tab" data-filter="mine" aria-selected="false">Mine <span class="n" data-count="mine"></span></button>
+      <button type="button" role="tab" data-filter="urgent" aria-selected="false">Urgent <span class="n" data-count="urgent"></span></button>
+    </div>
+  </header>
+
+  <main>
+    <!-- How to put the app on your home screen (hidden once it's there) -->
+    <section id="install" class="install glass" hidden>
+      <button id="install-close" class="close" type="button" aria-label="Hide these steps">×</button>
+      <div class="install-pic">📲</div>
+      <h2>Put it on your home screen</h2>
+      <p class="install-intro">Then it opens like an app, one tap away.</p>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" data-os="iphone">iPhone</button>
+        <button type="button" role="tab" data-os="android">Android</button>
+      </div>
+      <ol data-os="iphone">
+        <li>Open this page in <b>Safari</b>.</li>
+        <li>Tap the <b>Share</b> button <span class="key">⬆︎</span>. On newer iPhones, tap <span class="key">•••</span> first, then <b>Share</b>.</li>
+        <li>Scroll down and tap <b>Add to Home Screen</b>.</li>
+        <li>Tap <b>Add</b>. The icon appears on your home screen.</li>
+      </ol>
+      <ol data-os="android" hidden>
+        <li id="install-now-step" hidden><button id="install-now" class="install-now" type="button">📲 Install now</button> or follow these steps:</li>
+        <li>Open this page in <b>Chrome</b>.</li>
+        <li>Tap the menu <span class="key">⋮</span> at the top right.</li>
+        <li>Tap <b>Add to home screen</b> (or <b>Install app</b>).</li>
+        <li>Tap <b>Add</b> or <b>Install</b>. The icon appears on your home screen.</li>
+      </ol>
+      <button id="install-done" class="secondary" type="button">Got it</button>
+    </section>
+
+    <!-- Jobs still to do -->
+    <section class="panel glass">
+      <h2><span class="dot todo"></span><span id="list-title">To do</span> <span id="todo-count" class="count"></span></h2>
+      <ul id="todo-list" class="list"></ul>
+      <p id="edit-tip" class="tip" hidden>Tap <b>I'll do it</b> to take a job. Press and hold a job to change it.</p>
+      <div id="todo-empty" class="empty">
+        <div class="empty-pic">🌿</div>
+        <p id="empty-text"><strong>All sorted!</strong><br>Spot something that needs doing? Add it above.</p>
+      </div>
+    </section>
+
+    <!-- Jobs that are finished -->
+    <section id="done-section" class="panel glass dim" hidden>
+      <h2><span class="dot done"></span>Done <span id="done-count" class="count"></span></h2>
+      <ul id="done-list" class="list"></ul>
+      <button id="clear-done" class="secondary" type="button">Clear the done list</button>
+    </section>
+  </main>
+
+  <!-- Shown if someone opens the app without the family link -->
+  <section id="no-family" class="card glass" hidden>
+    <div class="empty-pic">🔑</div>
+    <h2>Ask for the household link</h2>
+    <p>This list is private to your household. Open the link someone sent you, and it will remember you after that.</p>
+  </section>
+
+  <footer>
+    <div class="invite">
+      <button id="share" class="share" type="button" hidden>💌 Invite the household</button>
+      <button id="show-qr" class="share" type="button" hidden>📷 QR code</button>
+    </div>
+    <p><button id="install-help" class="text-button" type="button" hidden>📲 How to add it to your home screen</button></p>
+    <p id="status"></p>
+  </footer>
+
+  <!-- Asks "who are you?" the first time someone opens the app -->
+  <dialog id="name-dialog" class="glass">
+    <form method="dialog" id="name-form">
+      <div class="empty-pic">🙋</div>
+      <h2>Who's using this phone?</h2>
+      <p>Your name shows on the jobs you add and the ones you take on.</p>
+      <input id="name-input" type="text" maxlength="30" placeholder="e.g. Dad" required>
+      <button type="submit">Let's go</button>
+    </form>
+  </dialog>
+
+  <!-- Change a job: opens when you press and hold it -->
+  <dialog id="edit-dialog" class="glass">
+    <form method="dialog" id="edit-form">
+      <div class="empty-pic" id="edit-pic">✏️</div>
+      <h2>Change this job</h2>
+      <input id="edit-name" type="text" maxlength="80" required aria-label="Job">
+      <label class="field-label" for="edit-who">Who's doing it?</label>
+      <select id="edit-who"></select>
+      <label class="switch-row"><input id="edit-urgent" type="checkbox"> <span>⚡ Urgent</span></label>
+      <button type="submit" value="save">Save</button>
+      <button type="submit" value="cancel" class="secondary" formnovalidate>Cancel</button>
+      <button type="submit" value="delete" class="danger" formnovalidate>Delete this job</button>
+    </form>
+  </dialog>
+
+  <!-- A QR code of the family link, for someone to scan with their camera -->
+  <dialog id="qr-dialog" class="glass">
+    <form method="dialog">
+      <h2>Scan to join the list</h2>
+      <p>On the other phone, open the camera, point it at this code, then tap the link that pops up.</p>
+      <canvas id="qr-canvas" class="qr" width="240" height="240" role="img" aria-label="QR code of the household link"></canvas>
+      <button type="submit">Done</button>
+    </form>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
