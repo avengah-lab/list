@@ -504,3 +504,13 @@ dialog button[type="submit"]:not(.secondary):not(.danger) {
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass { background: rgb(30 26 64 / .9); }
 }
+
+/* Small phones (iPhone SE and similar): give the typing box more room */
+@media (max-width: 360px) {
+  body { padding-left: 10px; padding-right: 10px; }
+  #add-form { gap: 4px; }
+  .urgent-toggle { width: 36px; }
+  .add { width: 42px; }
+  #add-form input { padding: 10px 6px; }
+  h1 { font-size: 28px; }
+}
